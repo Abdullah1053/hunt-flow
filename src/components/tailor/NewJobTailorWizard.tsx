@@ -19,6 +19,7 @@ import {
   ShieldCheck,
   Eye,
   Settings,
+  ClipboardPaste,
 } from 'lucide-react';
 import { MasterCvProfile } from '@/types/masterCv';
 import { JobApplicationRecord } from '@/types/pipeline';
@@ -29,6 +30,7 @@ import {
   DEFAULT_TAILOR_PROMPT_INSTRUCTIONS,
   assembleTailorPrompt,
 } from '@/lib/tailoringEngine/tailorPrompt';
+import { PasteResumeModal } from '@/components/studio/PasteResumeModal';
 
 interface NewJobTailorWizardProps {
   currentMasterProfile: MasterCvProfile;
@@ -77,6 +79,7 @@ export const NewJobTailorWizard: React.FC<NewJobTailorWizardProps> = ({
   const [isLoadingBullets, setIsLoadingBullets] = useState(true);
   const [isGenerating, setIsGenerating] = useState(false);
   const [generateError, setGenerateError] = useState<string | null>(null);
+  const [showPasteModal, setShowPasteModal] = useState(false);
 
   // Fetch archived applications (Step A) and active career bullets (Step C)
   useEffect(() => {
@@ -506,6 +509,54 @@ export const NewJobTailorWizard: React.FC<NewJobTailorWizardProps> = ({
                 </div>
               )}
             </div>
+
+            {/* Option 4: Paste Raw Resume Text */}
+            <div
+              onClick={() => setShowPasteModal(true)}
+              className={`p-4 rounded-2xl border text-left transition space-y-3 cursor-pointer ${
+                sourceType === 'import' && importedFileName?.startsWith('Pasted:')
+                  ? 'bg-indigo-950/30 border-indigo-500 ring-1 ring-indigo-500/30'
+                  : 'bg-zinc-950/70 border-zinc-800 hover:border-zinc-700'
+              }`}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start gap-3.5">
+                  <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0">
+                    <ClipboardPaste className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <span className="text-sm font-bold text-white">
+                      Paste Plain-Text CV / Resume
+                    </span>
+                    <p className="text-xs text-zinc-400 mt-0.5">
+                      Paste unstructured text or a tailored resume to automatically parse and order into fields as the base CV
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShowPasteModal(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-emerald-300 border border-emerald-500/30 transition shrink-0"
+                >
+                  <ClipboardPaste className="h-3.5 w-3.5 text-emerald-400" />
+                  Paste Text
+                </button>
+              </div>
+
+              {importedCv && importedFileName?.startsWith('Pasted:') && (
+                <div className="ml-12 px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-300 flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+                  <span>
+                    Active: <strong>{importedFileName}</strong> ({importedCv.experience.length} roles,{' '}
+                    {importedCv.projects.length} projects)
+                  </span>
+                </div>
+              )}
+            </div>
           </div>
 
           <div className="pt-2 flex items-center justify-end">
@@ -836,6 +887,19 @@ export const NewJobTailorWizard: React.FC<NewJobTailorWizardProps> = ({
           </div>
         </div>
       )}
+
+      {/* Paste Resume Modal */}
+      <PasteResumeModal
+        isOpen={showPasteModal}
+        onClose={() => setShowPasteModal(false)}
+        onApply={(parsedProfile) => {
+          setImportedCv(parsedProfile);
+          setImportedFileName(`Pasted: ${parsedProfile.personalInfo.fullName}`);
+          setSourceType('import');
+          setShowPasteModal(false);
+        }}
+        currentCandidateName={currentMasterProfile.personalInfo.fullName}
+      />
     </div>
   );
 };

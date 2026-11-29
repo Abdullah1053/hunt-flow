@@ -24,6 +24,7 @@ import {
   Sparkles,
   Briefcase,
   Wand2,
+  ClipboardPaste,
 } from 'lucide-react';
 import { MasterCvProfile } from '@/types/masterCv';
 import { AiProviderConfig, AI_PROVIDER_PRESETS, DEFAULT_AI_CONFIG } from '@/types/aiConfig';
@@ -33,6 +34,7 @@ import { ExperienceEditor } from './ExperienceEditor';
 import { ProjectsEditor } from './ProjectsEditor';
 import { EducationEditor } from './EducationEditor';
 import { LiveAtsDocumentPreview } from './LiveAtsDocumentPreview';
+import { PasteResumeModal } from './PasteResumeModal';
 
 export interface TailoredJobBannerContext {
   jobTitle: string;
@@ -87,6 +89,7 @@ export const MasterCvStudio: React.FC<MasterCvStudioProps> = ({
   >('personal');
   const [isSplitView, setIsSplitView] = useState(true);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
+  const [showPasteModal, setShowPasteModal] = useState(false);
   const [tempConfig, setTempConfig] = useState<AiProviderConfig>(aiConfig);
   const [activePresetId, setActivePresetId] = useState<string>('gemini');
   const [showApiKey, setShowApiKey] = useState(false);
@@ -484,6 +487,16 @@ export const MasterCvStudio: React.FC<MasterCvStudioProps> = ({
           >
             <Download className="h-3.5 w-3.5" />
             Export JSON
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowPasteModal(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-emerald-300 border border-emerald-500/30 transition shadow-sm"
+            title="Paste unstructured plain-text resume to auto-order into proper fields"
+          >
+            <ClipboardPaste className="h-3.5 w-3.5 text-emerald-400" />
+            Paste Resume Text
           </button>
 
           <button
@@ -906,6 +919,16 @@ export const MasterCvStudio: React.FC<MasterCvStudioProps> = ({
           </div>
         </div>
       )}
+      {/* Paste Raw Resume Modal */}
+      <PasteResumeModal
+        isOpen={showPasteModal}
+        onClose={() => setShowPasteModal(false)}
+        onApply={(parsedProfile) => {
+          onUpdateProfile(parsedProfile, true);
+          setShowPasteModal(false);
+        }}
+        currentCandidateName={profile.personalInfo.fullName}
+      />
     </div>
   );
 };
